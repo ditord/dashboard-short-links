@@ -1,0 +1,62 @@
+.wpshl-wrap .wpshl-card {
+  background: #fff;
+  border: 1px solid #c3c4c7;
+  border-radius: 6px;
+  padding: 4px 20px 0;
+  margin: 16px 0 24px;
+  max-width: 980px;
+}
+
+.wpshl-wrap .wpshl-card h2 { margin-top: 16px; }
+
+.wpshl-target-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.wpshl-target-row input { flex: 1 1 360px; }
+
+.wpshl-prefix {
+  display: inline-block;
+  padding: 5px 6px;
+  margin-right: 2px;
+  background: #f0f0f1;
+  color: #50575e;
+  vertical-align: middle;
+}
+
+.wpshl-search { margin-top: 8px; }
+.wpshl-list-title { margin: 8px 0; font-size: 1.1em; }
+
+.wpshl-table .wpshl-short code {
+  font-size: 13px;
+  background: none;
+  padding: 0;
+}
+
+.wpshl-table .wpshl-copy { margin-left: 6px; vertical-align: middle; }
+.wpshl-table .wpshl-note { color: #50575e; margin-top: 4px; }
+
+.wpshl-table .wpshl-dest a {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.wpshl-table .wpshl-num { width: 80px; text-align: right; }
+.wpshl-table th.wpshl-num a { display: block; text-align: right; }
+.wpshl-table .wpshl-date { width: 170px; }
+
+.wpshl-by { color: #646970; font-size: 12px; margin-left: 4px; }
+.wpshl-table .wpshl-by { margin-left: 0; }
+
+.wpshl-created .wpshl-copy { margin-left: 6px; }
+.wpshl-warn { margin-top: 0; }
+
+@media (max-width: 782px) {
+  .wpshl-table .wpshl-num,
+  .wpshl-table .wpshl-date { width: auto; text-align: left; }
+}

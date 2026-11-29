@@ -9,7 +9,7 @@ defined( 'ABSPATH' ) || exit;
 // Each lookup reads one indexed row once per request; an object cache would add little.
 // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 
-class CHSL_Store {
+class WPSHL_Store {
 
 	/** Random codes avoid look-alike characters (0/o, 1/l/i). */
 	const ALPHABET      = 'abcdefghjkmnpqrstuvwxyz23456789';
@@ -18,7 +18,7 @@ class CHSL_Store {
 
 	public static function table() {
 		global $wpdb;
-		return $wpdb->prefix . 'chsl_links';
+		return $wpdb->prefix . 'wpshl_links';
 	}
 
 	public static function install() {
@@ -44,7 +44,7 @@ class CHSL_Store {
 ) {$charset};"
 		);
 
-		update_option( 'chsl_db_version', CHSL_DB_VERSION );
+		update_option( 'wpshl_db_version', WPSHL_DB_VERSION );
 	}
 
 	/** Lowercase letters, digits and inner hyphens, 1 to 64 characters. */
@@ -80,7 +80,7 @@ class CHSL_Store {
 				return $slug;
 			}
 		}
-		return new WP_Error( 'slug_random', __( 'Could not generate a free code. Please try again.', 'cyberhub-short-links' ) );
+		return new WP_Error( 'slug_random', __( 'Could not generate a free code. Please try again.', 'wp-short-links' ) );
 	}
 
 	/**
@@ -90,17 +90,17 @@ class CHSL_Store {
 	public static function normalize_url( $url ) {
 		$url = trim( (string) $url );
 		if ( '' === $url ) {
-			return new WP_Error( 'url_empty', __( 'Enter the address the short link should open.', 'cyberhub-short-links' ) );
+			return new WP_Error( 'url_empty', __( 'Enter the address the short link should open.', 'wp-short-links' ) );
 		}
 		if ( strlen( $url ) > self::MAX_URL ) {
-			return new WP_Error( 'url_long', __( 'That address is too long (2048 characters at most).', 'cyberhub-short-links' ) );
+			return new WP_Error( 'url_long', __( 'That address is too long (2048 characters at most).', 'wp-short-links' ) );
 		}
 		if ( ! preg_match( '#^[a-z][a-z0-9+.-]*://#i', $url ) ) {
 			$url = 'https://' . $url;
 		}
 		$clean = esc_url_raw( $url, array( 'http', 'https' ) );
 		if ( '' === $clean || ! wp_parse_url( $clean, PHP_URL_HOST ) ) {
-			return new WP_Error( 'url_bad', __( 'Enter a full web address starting with http:// or https://.', 'cyberhub-short-links' ) );
+			return new WP_Error( 'url_bad', __( 'Enter a full web address starting with http:// or https://.', 'wp-short-links' ) );
 		}
 		return $clean;
 	}
@@ -115,12 +115,12 @@ class CHSL_Store {
 		if ( ! self::is_valid_slug( $slug ) ) {
 			return new WP_Error(
 				'slug_bad',
-				__( 'The code can use only lowercase letters, digits and hyphens (64 at most), and cannot start or end with a hyphen.', 'cyberhub-short-links' )
+				__( 'The code can use only lowercase letters, digits and hyphens (64 at most), and cannot start or end with a hyphen.', 'wp-short-links' )
 			);
 		}
 		if ( self::slug_exists( $slug, $except_id ) ) {
 			/* translators: %s: short link code */
-			return new WP_Error( 'slug_taken', sprintf( __( 'The code "%s" is already used by another link.', 'cyberhub-short-links' ), $slug ) );
+			return new WP_Error( 'slug_taken', sprintf( __( 'The code "%s" is already used by another link.', 'wp-short-links' ), $slug ) );
 		}
 		return $slug;
 	}
@@ -158,7 +158,7 @@ class CHSL_Store {
 			array( '%s', '%s', '%s', '%d', '%d', '%s', '%s' )
 		);
 		if ( ! $ok ) {
-			return new WP_Error( 'db', __( 'Could not save the link.', 'cyberhub-short-links' ) );
+			return new WP_Error( 'db', __( 'Could not save the link.', 'wp-short-links' ) );
 		}
 		return (int) $wpdb->insert_id;
 	}
@@ -169,7 +169,7 @@ class CHSL_Store {
 
 		$link = self::get( $id );
 		if ( ! $link ) {
-			return new WP_Error( 'missing', __( 'That link no longer exists.', 'cyberhub-short-links' ) );
+			return new WP_Error( 'missing', __( 'That link no longer exists.', 'wp-short-links' ) );
 		}
 		$url = self::normalize_url( $url );
 		if ( is_wp_error( $url ) ) {
@@ -193,7 +193,7 @@ class CHSL_Store {
 			array( '%d' )
 		);
 		if ( false === $ok ) {
-			return new WP_Error( 'db', __( 'Could not save the link.', 'cyberhub-short-links' ) );
+			return new WP_Error( 'db', __( 'Could not save the link.', 'wp-short-links' ) );
 		}
 		return true;
 	}
