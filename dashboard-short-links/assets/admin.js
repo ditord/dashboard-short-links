@@ -2,7 +2,7 @@
 (function ($) {
   'use strict';
 
-  var L = window.wpshlAdmin || {};
+  var L = window.dshlAdmin || {};
 
   function fallbackCopy(text) {
     var t = document.createElement('textarea');
@@ -34,31 +34,31 @@
     }
   }
 
-  $(document).on('click', '.wpshl-copy', function (e) {
+  $(document).on('click', '.dshl-copy', function (e) {
     e.preventDefault();
     copy(this.getAttribute('data-copy'), this);
   });
 
-  $(document).on('click', '.wpshl-delete', function (e) {
+  $(document).on('click', '.dshl-delete', function (e) {
     if (!window.confirm(L.confirmDelete)) e.preventDefault();
   });
 
   var frame;
-  $(document).on('click', '.wpshl-media', function (e) {
+  $(document).on('click', '.dshl-media', function (e) {
     e.preventDefault();
     if (!window.wp || !wp.media) return;
     if (!frame) {
       frame = wp.media({ title: L.mediaTitle, button: { text: L.mediaButton }, multiple: false });
       frame.on('select', function () {
         var file = frame.state().get('selection').first().toJSON();
-        $('#wpshl-target').val(file.url);
-        if (!$('#wpshl-title').val() && file.title) $('#wpshl-title').val(file.title);
+        $('#dshl-target').val(file.url);
+        if (!$('#dshl-title').val() && file.title) $('#dshl-title').val(file.title);
       });
     }
     frame.open();
   });
 
-  $(document).on('input', '#wpshl-prefix', function () {
-    $('#wpshl-prefix-preview').text(this.value.toLowerCase().replace(/^\/+|\/+$/g, '') || '…');
+  $(document).on('input', '#dshl-prefix', function () {
+    $('#dshl-prefix-preview').text(this.value.toLowerCase().replace(/^\/+|\/+$/g, '') || '…');
   });
 })(jQuery);

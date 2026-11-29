@@ -1,4 +1,4 @@
-=== WP Short Links ===
+=== Dashboard Short Links ===
 Contributors: ditord
 Tags: short links, url shortener, redirect, links, marketing
 Requires at least: 6.2
@@ -12,7 +12,7 @@ A simple team URL shortener on your own domain. Your editors create links like e
 
 == Description ==
 
-WP Short Links turns your WordPress site into a small URL shortener for your team. Use it to share long report links, PDFs from your Media Library, partner pages or YouTube videos under a short address on your own domain.
+Dashboard Short Links turns your WordPress site into a small URL shortener for your team. Use it to share long report links, PDFs from your Media Library, partner pages or YouTube videos under a short address on your own domain.
 
 * Only logged-in users with an allowed role (Administrator and Editor by default) can create, edit or delete links.
 * Anyone who has a short link can open it. No login is needed.
@@ -23,7 +23,7 @@ WP Short Links turns your WordPress site into a small URL shortener for your tea
 * Links live in one table in your site's own database. No external service, no tracking, no accounts.
 * The prefix (`go` by default) is configurable, and the plugin refuses prefixes that would clash with your pages or WordPress itself.
 
-Made by [CyberHUB-AM](https://cyberhub.am) for sharing reports with partners. Source and issues: [GitHub](https://github.com/ditord/wp-short-links).
+Made by [CyberHUB-AM](https://cyberhub.am) for sharing reports with partners. Source and issues: [GitHub](https://github.com/ditord/dashboard-short-links).
 
 == Installation ==
 

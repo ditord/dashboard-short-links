@@ -9,7 +9,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-class WPSHL_Redirect {
+class DSHL_Redirect {
 
 	public static function init() {
 		add_action( 'init', array( __CLASS__, 'maybe_redirect' ), 1 );
@@ -25,14 +25,14 @@ class WPSHL_Redirect {
 			return;
 		}
 
-		$link = WPSHL_Store::get_by_slug( $slug );
+		$link = DSHL_Store::get_by_slug( $slug );
 		if ( ! $link ) {
 			return;
 		}
 
 		$method = isset( $_SERVER['REQUEST_METHOD'] ) ? strtoupper( sanitize_key( $_SERVER['REQUEST_METHOD'] ) ) : 'GET';
 		if ( 'HEAD' !== $method && ! self::is_bot() ) {
-			WPSHL_Store::record_click( (int) $link->id );
+			DSHL_Store::record_click( (int) $link->id );
 		}
 
 		// 302, not 301: browsers cache a 301 for good, which would make editing
@@ -59,12 +59,12 @@ class WPSHL_Redirect {
 		}
 
 		$parts = explode( '/', trim( substr( $path, strlen( $base ) ), '/' ) );
-		if ( 2 !== count( $parts ) || strtolower( $parts[0] ) !== WPSHL_Settings::prefix() ) {
+		if ( 2 !== count( $parts ) || strtolower( $parts[0] ) !== DSHL_Settings::prefix() ) {
 			return null;
 		}
 
 		$slug = strtolower( $parts[1] );
-		return WPSHL_Store::is_valid_slug( $slug ) ? $slug : null;
+		return DSHL_Store::is_valid_slug( $slug ) ? $slug : null;
 	}
 
 	/** Link-preview bots (Slack, Telegram, Facebook...) should not inflate click counts. */
