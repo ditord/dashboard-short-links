@@ -5,7 +5,11 @@
 
 defined( 'ABSPATH' ) || exit;
 
-class SHL_Store {
+// The links live in the plugin's own table, so direct queries are the right tool here.
+// Each lookup reads one indexed row once per request; an object cache would add little.
+// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+
+class CHSL_Store {
 
 	/** Random codes avoid look-alike characters (0/o, 1/l/i). */
 	const ALPHABET      = 'abcdefghjkmnpqrstuvwxyz23456789';
@@ -14,7 +18,7 @@ class SHL_Store {
 
 	public static function table() {
 		global $wpdb;
-		return $wpdb->prefix . 'short_links';
+		return $wpdb->prefix . 'chsl_links';
 	}
 
 	public static function install() {
@@ -40,7 +44,7 @@ class SHL_Store {
 ) {$charset};"
 		);
 
-		update_option( 'shl_db_version', SHL_DB_VERSION );
+		update_option( 'chsl_db_version', CHSL_DB_VERSION );
 	}
 
 	/** Lowercase letters, digits and inner hyphens, 1 to 64 characters. */
@@ -50,18 +54,18 @@ class SHL_Store {
 
 	public static function get( $id ) {
 		global $wpdb;
-		return $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . self::table() . ' WHERE id = %d', $id ) );
+		return $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE id = %d', self::table(), $id ) );
 	}
 
 	public static function get_by_slug( $slug ) {
 		global $wpdb;
-		return $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . self::table() . ' WHERE slug = %s', $slug ) );
+		return $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE slug = %s', self::table(), $slug ) );
 	}
 
 	public static function slug_exists( $slug, $except_id = 0 ) {
 		global $wpdb;
 		return (bool) $wpdb->get_var(
-			$wpdb->prepare( 'SELECT id FROM ' . self::table() . ' WHERE slug = %s AND id <> %d', $slug, $except_id )
+			$wpdb->prepare( 'SELECT id FROM %i WHERE slug = %s AND id <> %d', self::table(), $slug, $except_id )
 		);
 	}
 
@@ -76,7 +80,7 @@ class SHL_Store {
 				return $slug;
 			}
 		}
-		return new WP_Error( 'slug_random', __( 'Could not generate a free code. Please try again.', 'short-links' ) );
+		return new WP_Error( 'slug_random', __( 'Could not generate a free code. Please try again.', 'cyberhub-short-links' ) );
 	}
 
 	/**
@@ -86,17 +90,17 @@ class SHL_Store {
 	public static function normalize_url( $url ) {
 		$url = trim( (string) $url );
 		if ( '' === $url ) {
-			return new WP_Error( 'url_empty', __( 'Enter the address the short link should open.', 'short-links' ) );
+			return new WP_Error( 'url_empty', __( 'Enter the address the short link should open.', 'cyberhub-short-links' ) );
 		}
 		if ( strlen( $url ) > self::MAX_URL ) {
-			return new WP_Error( 'url_long', __( 'That address is too long (2048 characters at most).', 'short-links' ) );
+			return new WP_Error( 'url_long', __( 'That address is too long (2048 characters at most).', 'cyberhub-short-links' ) );
 		}
 		if ( ! preg_match( '#^[a-z][a-z0-9+.-]*://#i', $url ) ) {
 			$url = 'https://' . $url;
 		}
 		$clean = esc_url_raw( $url, array( 'http', 'https' ) );
 		if ( '' === $clean || ! wp_parse_url( $clean, PHP_URL_HOST ) ) {
-			return new WP_Error( 'url_bad', __( 'Enter a full web address starting with http:// or https://.', 'short-links' ) );
+			return new WP_Error( 'url_bad', __( 'Enter a full web address starting with http:// or https://.', 'cyberhub-short-links' ) );
 		}
 		return $clean;
 	}
@@ -111,12 +115,12 @@ class SHL_Store {
 		if ( ! self::is_valid_slug( $slug ) ) {
 			return new WP_Error(
 				'slug_bad',
-				__( 'The code can use only lowercase letters, digits and hyphens (64 at most), and cannot start or end with a hyphen.', 'short-links' )
+				__( 'The code can use only lowercase letters, digits and hyphens (64 at most), and cannot start or end with a hyphen.', 'cyberhub-short-links' )
 			);
 		}
 		if ( self::slug_exists( $slug, $except_id ) ) {
 			/* translators: %s: short link code */
-			return new WP_Error( 'slug_taken', sprintf( __( 'The code "%s" is already used by another link.', 'short-links' ), $slug ) );
+			return new WP_Error( 'slug_taken', sprintf( __( 'The code "%s" is already used by another link.', 'cyberhub-short-links' ), $slug ) );
 		}
 		return $slug;
 	}
@@ -154,7 +158,7 @@ class SHL_Store {
 			array( '%s', '%s', '%s', '%d', '%d', '%s', '%s' )
 		);
 		if ( ! $ok ) {
-			return new WP_Error( 'db', __( 'Could not save the link.', 'short-links' ) );
+			return new WP_Error( 'db', __( 'Could not save the link.', 'cyberhub-short-links' ) );
 		}
 		return (int) $wpdb->insert_id;
 	}
@@ -165,7 +169,7 @@ class SHL_Store {
 
 		$link = self::get( $id );
 		if ( ! $link ) {
-			return new WP_Error( 'missing', __( 'That link no longer exists.', 'short-links' ) );
+			return new WP_Error( 'missing', __( 'That link no longer exists.', 'cyberhub-short-links' ) );
 		}
 		$url = self::normalize_url( $url );
 		if ( is_wp_error( $url ) ) {
@@ -189,7 +193,7 @@ class SHL_Store {
 			array( '%d' )
 		);
 		if ( false === $ok ) {
-			return new WP_Error( 'db', __( 'Could not save the link.', 'short-links' ) );
+			return new WP_Error( 'db', __( 'Could not save the link.', 'cyberhub-short-links' ) );
 		}
 		return true;
 	}
@@ -203,7 +207,8 @@ class SHL_Store {
 		global $wpdb;
 		$wpdb->query(
 			$wpdb->prepare(
-				'UPDATE ' . self::table() . ' SET clicks = clicks + 1, last_click_at = %s WHERE id = %d',
+				'UPDATE %i SET clicks = clicks + 1, last_click_at = %s WHERE id = %d',
+				self::table(),
 				current_time( 'mysql', true ),
 				$id
 			)
@@ -213,29 +218,53 @@ class SHL_Store {
 	/** @return array{0: object[], 1: int} Rows for one page, and the total count. */
 	public static function query( $args ) {
 		global $wpdb;
-		$table  = self::table();
-		$where  = '1=1';
-		$params = array();
+		$table = self::table();
 
-		if ( '' !== $args['search'] ) {
-			$like   = '%' . $wpdb->esc_like( $args['search'] ) . '%';
-			$where .= ' AND (slug LIKE %s OR target_url LIKE %s OR title LIKE %s)';
-			$params = array( $like, $like, $like );
-		}
+		// An empty search becomes LIKE '%%', which matches every row, so the SQL never changes shape.
+		$like = '%' . $wpdb->esc_like( (string) $args['search'] ) . '%';
 
-		$orderby = in_array( $args['orderby'], array( 'created_at', 'clicks', 'slug', 'title' ), true ) ? $args['orderby'] : 'created_at';
-		$order   = 'ASC' === strtoupper( $args['order'] ) ? 'ASC' : 'DESC';
+		$orderby  = in_array( $args['orderby'], array( 'created_at', 'clicks', 'slug', 'title' ), true ) ? $args['orderby'] : 'created_at';
+		$per_page = max( 1, (int) $args['per_page'] );
+		$offset   = max( 0, ( (int) $args['paged'] - 1 ) * $per_page );
 
-		$count_sql = "SELECT COUNT(*) FROM {$table} WHERE {$where}";
-		$total     = (int) ( $params ? $wpdb->get_var( $wpdb->prepare( $count_sql, $params ) ) : $wpdb->get_var( $count_sql ) );
-
-		$offset = max( 0, ( (int) $args['paged'] - 1 ) * (int) $args['per_page'] );
-		$items  = $wpdb->get_results(
+		$total = (int) $wpdb->get_var(
 			$wpdb->prepare(
-				"SELECT * FROM {$table} WHERE {$where} ORDER BY {$orderby} {$order}, id DESC LIMIT %d OFFSET %d",
-				array_merge( $params, array( (int) $args['per_page'], $offset ) )
+				'SELECT COUNT(*) FROM %i WHERE slug LIKE %s OR target_url LIKE %s OR title LIKE %s',
+				$table,
+				$like,
+				$like,
+				$like
 			)
 		);
+
+		// ORDER BY direction cannot be a placeholder, so each direction is its own fixed query.
+		if ( 'ASC' === strtoupper( (string) $args['order'] ) ) {
+			$items = $wpdb->get_results(
+				$wpdb->prepare(
+					'SELECT * FROM %i WHERE slug LIKE %s OR target_url LIKE %s OR title LIKE %s ORDER BY %i ASC, id DESC LIMIT %d OFFSET %d',
+					$table,
+					$like,
+					$like,
+					$like,
+					$orderby,
+					$per_page,
+					$offset
+				)
+			);
+		} else {
+			$items = $wpdb->get_results(
+				$wpdb->prepare(
+					'SELECT * FROM %i WHERE slug LIKE %s OR target_url LIKE %s OR title LIKE %s ORDER BY %i DESC, id DESC LIMIT %d OFFSET %d',
+					$table,
+					$like,
+					$like,
+					$like,
+					$orderby,
+					$per_page,
+					$offset
+				)
+			);
+		}
 
 		return array( $items, $total );
 	}

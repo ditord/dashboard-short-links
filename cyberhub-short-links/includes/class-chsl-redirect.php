@@ -9,7 +9,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-class SHL_Redirect {
+class CHSL_Redirect {
 
 	public static function init() {
 		add_action( 'init', array( __CLASS__, 'maybe_redirect' ), 1 );
@@ -25,14 +25,14 @@ class SHL_Redirect {
 			return;
 		}
 
-		$link = SHL_Store::get_by_slug( $slug );
+		$link = CHSL_Store::get_by_slug( $slug );
 		if ( ! $link ) {
 			return;
 		}
 
 		$method = isset( $_SERVER['REQUEST_METHOD'] ) ? strtoupper( sanitize_key( $_SERVER['REQUEST_METHOD'] ) ) : 'GET';
 		if ( 'HEAD' !== $method && ! self::is_bot() ) {
-			SHL_Store::record_click( (int) $link->id );
+			CHSL_Store::record_click( (int) $link->id );
 		}
 
 		// 302, not 301: browsers cache a 301 for good, which would make editing
@@ -59,12 +59,12 @@ class SHL_Redirect {
 		}
 
 		$parts = explode( '/', trim( substr( $path, strlen( $base ) ), '/' ) );
-		if ( 2 !== count( $parts ) || strtolower( $parts[0] ) !== SHL_Settings::prefix() ) {
+		if ( 2 !== count( $parts ) || strtolower( $parts[0] ) !== CHSL_Settings::prefix() ) {
 			return null;
 		}
 
 		$slug = strtolower( $parts[1] );
-		return SHL_Store::is_valid_slug( $slug ) ? $slug : null;
+		return CHSL_Store::is_valid_slug( $slug ) ? $slug : null;
 	}
 
 	/** Link-preview bots (Slack, Telegram, Facebook...) should not inflate click counts. */

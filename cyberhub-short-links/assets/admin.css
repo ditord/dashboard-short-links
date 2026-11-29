@@ -1,0 +1,62 @@
+.chsl-wrap .chsl-card {
+  background: #fff;
+  border: 1px solid #c3c4c7;
+  border-radius: 6px;
+  padding: 4px 20px 0;
+  margin: 16px 0 24px;
+  max-width: 980px;
+}
+
+.chsl-wrap .chsl-card h2 { margin-top: 16px; }
+
+.chsl-target-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.chsl-target-row input { flex: 1 1 360px; }
+
+.chsl-prefix {
+  display: inline-block;
+  padding: 5px 6px;
+  margin-right: 2px;
+  background: #f0f0f1;
+  color: #50575e;
+  vertical-align: middle;
+}
+
+.chsl-search { margin-top: 8px; }
+.chsl-list-title { margin: 8px 0; font-size: 1.1em; }
+
+.chsl-table .chsl-short code {
+  font-size: 13px;
+  background: none;
+  padding: 0;
+}
+
+.chsl-table .chsl-copy { margin-left: 6px; vertical-align: middle; }
+.chsl-table .chsl-note { color: #50575e; margin-top: 4px; }
+
+.chsl-table .chsl-dest a {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.chsl-table .chsl-num { width: 80px; text-align: right; }
+.chsl-table th.chsl-num a { display: block; text-align: right; }
+.chsl-table .chsl-date { width: 170px; }
+
+.chsl-by { color: #646970; font-size: 12px; margin-left: 4px; }
+.chsl-table .chsl-by { margin-left: 0; }
+
+.chsl-created .chsl-copy { margin-left: 6px; }
+.chsl-warn { margin-top: 0; }
+
+@media (max-width: 782px) {
+  .chsl-table .chsl-num,
+  .chsl-table .chsl-date { width: auto; text-align: left; }
+}

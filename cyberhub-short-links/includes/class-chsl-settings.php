@@ -5,9 +5,9 @@
 
 defined( 'ABSPATH' ) || exit;
 
-class SHL_Settings {
+class CHSL_Settings {
 
-	const OPTION = 'shl_settings';
+	const OPTION = 'chsl_settings';
 
 	/** Prefixes that would clash with WordPress's own addresses. */
 	const RESERVED = array(
@@ -48,9 +48,9 @@ class SHL_Settings {
 		$allowed[] = 'administrator';
 		foreach ( wp_roles()->role_objects as $name => $role ) {
 			if ( in_array( $name, $allowed, true ) ) {
-				$role->add_cap( SHL_CAP );
+				$role->add_cap( CHSL_CAP );
 			} else {
-				$role->remove_cap( SHL_CAP );
+				$role->remove_cap( CHSL_CAP );
 			}
 		}
 	}
@@ -59,13 +59,13 @@ class SHL_Settings {
 	public static function validate_prefix( $prefix ) {
 		$prefix = strtolower( trim( (string) $prefix, " /\t\n" ) );
 		if ( ! preg_match( '/^[a-z0-9][a-z0-9-]{0,31}$/', $prefix ) ) {
-			return new WP_Error( 'prefix_bad', __( 'The prefix can use only lowercase letters, digits and hyphens (32 at most).', 'short-links' ) );
+			return new WP_Error( 'prefix_bad', __( 'The prefix can use only lowercase letters, digits and hyphens (32 at most).', 'cyberhub-short-links' ) );
 		}
 		if ( in_array( $prefix, self::RESERVED, true ) ) {
-			return new WP_Error( 'prefix_reserved', __( 'WordPress already uses that address. Pick another prefix.', 'short-links' ) );
+			return new WP_Error( 'prefix_reserved', __( 'WordPress already uses that address. Pick another prefix.', 'cyberhub-short-links' ) );
 		}
 		if ( get_page_by_path( $prefix, OBJECT, array( 'page', 'post' ) ) ) {
-			return new WP_Error( 'prefix_taken', __( 'A page or post already uses that address. Pick another prefix.', 'short-links' ) );
+			return new WP_Error( 'prefix_taken', __( 'A page or post already uses that address. Pick another prefix.', 'cyberhub-short-links' ) );
 		}
 		return $prefix;
 	}

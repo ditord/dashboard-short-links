@@ -1,18 +1,18 @@
-# Short Links (WordPress plugin)
+# CyberHUB Short Links (WordPress plugin)
 
-A team URL shortener for cyberhub.am, mdi.am, or any WordPress site.
+A team URL shortener for any WordPress site, made by [CyberHUB-AM](https://cyberhub.am).
 Team members create short links like `https://cyberhub.am/go/annual-report-2026`
 that send anyone to any address: a report, a partner's page, a YouTube video.
 
 - Only logged-in users with an allowed role (Administrator and Editor by default) can create, edit or delete links.
 - Anyone who has a short link can open it; no login is needed.
-- Links live in one table (`<prefix>short_links`) in the site's own database. Each site has its own links.
+- Links live in one table (`<prefix>chsl_links`) in the site's own database. Each site has its own links.
 - Click counts skip link-preview bots (Telegram, Slack, Facebook...) and HEAD requests.
 - Redirects are 302, so you can change a link's destination later and the same short link follows.
 
 ## Install
 
-1. Download `dist/short-links.zip`.
+1. Download `cyberhub-short-links.zip` from the [latest release](https://github.com/ditord/cyberhub-short-links/releases/latest).
 2. In WordPress admin: **Plugins → Add New → Upload Plugin**, choose the zip, **Install**, **Activate**.
 3. Open **Short Links** in the admin menu. **Short Links → Settings** sets the prefix (`go` by default) and which roles may create links.
 
@@ -27,5 +27,11 @@ Deleting the plugin keeps the links table unless **Settings → When uninstallin
 ## Build the zip
 
 ```sh
-cd ~/Dev/wp-short-links && rm -f dist/short-links.zip && mkdir -p dist && zip -rq dist/short-links.zip short-links -x '*.DS_Store'
+rm -f dist/cyberhub-short-links.zip && mkdir -p dist && zip -rq dist/cyberhub-short-links.zip cyberhub-short-links -x "*.DS_Store"
 ```
+
+Requires WordPress 6.2+ and PHP 7.4+.
+
+## License
+
+GPL-2.0-or-later. See [LICENSE](LICENSE).

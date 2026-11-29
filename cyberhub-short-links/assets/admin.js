@@ -2,7 +2,7 @@
 (function ($) {
   'use strict';
 
-  var L = window.shlAdmin || {};
+  var L = window.chslAdmin || {};
 
   function fallbackCopy(text) {
     var t = document.createElement('textarea');
@@ -34,31 +34,31 @@
     }
   }
 
-  $(document).on('click', '.shl-copy', function (e) {
+  $(document).on('click', '.chsl-copy', function (e) {
     e.preventDefault();
     copy(this.getAttribute('data-copy'), this);
   });
 
-  $(document).on('click', '.shl-delete', function (e) {
+  $(document).on('click', '.chsl-delete', function (e) {
     if (!window.confirm(L.confirmDelete)) e.preventDefault();
   });
 
   var frame;
-  $(document).on('click', '.shl-media', function (e) {
+  $(document).on('click', '.chsl-media', function (e) {
     e.preventDefault();
     if (!window.wp || !wp.media) return;
     if (!frame) {
       frame = wp.media({ title: L.mediaTitle, button: { text: L.mediaButton }, multiple: false });
       frame.on('select', function () {
         var file = frame.state().get('selection').first().toJSON();
-        $('#shl-target').val(file.url);
-        if (!$('#shl-title').val() && file.title) $('#shl-title').val(file.title);
+        $('#chsl-target').val(file.url);
+        if (!$('#chsl-title').val() && file.title) $('#chsl-title').val(file.title);
       });
     }
     frame.open();
   });
 
-  $(document).on('input', '#shl-prefix', function () {
-    $('#shl-prefix-preview').text(this.value.toLowerCase().replace(/^\/+|\/+$/g, '') || '…');
+  $(document).on('input', '#chsl-prefix', function () {
+    $('#chsl-prefix-preview').text(this.value.toLowerCase().replace(/^\/+|\/+$/g, '') || '…');
   });
 })(jQuery);
